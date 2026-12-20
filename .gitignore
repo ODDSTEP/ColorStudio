@@ -1,0 +1,20 @@
+# 构建产物
+build/
+classes/
+dex/
+gen/
+*.apk
+*.idsig
+
+# 本地签名密钥（首次构建时由 build.sh 自动生成，切勿提交）
+keystore/
+*.jks
+*.keystore
+
+# IDE / 系统文件
+.idea/
+*.iml
+.gradle/
+local.properties
+.DS_Store
+Thumbs.db
