@@ -14,7 +14,7 @@ public final class Theme {
     public final boolean dark;
 
     public final int page, titleBar, bar, card, raised, raisedPressed, divider, border;
-    public final int textPrimary, textEmphasis, textSecondary, textTertiary, textDisabled;
+    public final int textPrimary, textEmphasis, textSecondary, textTertiary, textDisabled, sectionText;
     public final int accent, accentPressed, accentSoft, red, onAccent;
     public final int shadow;
 
@@ -33,6 +33,7 @@ public final class Theme {
             textEmphasis = 0xFFF2F2F2;
             textSecondary = 0xFFD2D3D5;
             textTertiary = 0xFF9FA1A4;
+            sectionText = 0xFF9FA1A4;
             textDisabled = 0xFF717377;
             accent = 0xFF5C89F2;
             accentPressed = 0xFF7AA0FF;
@@ -53,6 +54,7 @@ public final class Theme {
             textEmphasis = 0xFF000000;
             textSecondary = 0x99000000;
             textTertiary = 0x66000000;
+            sectionText = 0x80000000;
             textDisabled = 0xFFC8C8C8;
             accent = 0xFF5C89F2;
             accentPressed = 0xFF3D70EF;

@@ -175,12 +175,14 @@ public class MainActivity extends Activity {
                 Ui.dp(this, 36), Ui.dp(this, 36), Gravity.START | Gravity.CENTER_VERTICAL);
         llp.leftMargin = Ui.dp(this, 6);
         bar.addView(themeBtn, llp);
+        IconHint.attach(themeBtn, "切换日间 / 夜间模式");
 
         ImageView helpBtn = Ui.iconButton(this, th, R.drawable.ic_help, th.textPrimary, this::showHelp);
         FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(
                 Ui.dp(this, 36), Ui.dp(this, 36), Gravity.END | Gravity.CENTER_VERTICAL);
         rlp.rightMargin = Ui.dp(this, 6);
         bar.addView(helpBtn, rlp);
+        IconHint.attach(helpBtn, "查看使用说明");
 
         wrap.addView(bar);
         return wrap;
@@ -205,12 +207,14 @@ public class MainActivity extends Activity {
         navPickerIcon = (ImageView) picker.getChildAt(0);
         navPicker = (TextView) picker.getChildAt(1);
         picker.setOnClickListener(x -> switchTab(true));
+        IconHint.attach(picker, navPickerIcon, "取色 · 输入色值并全屏预览");
         row.addView(picker);
 
         LinearLayout image = navItem(R.drawable.ic_image, "图片工作台");
         navImageIcon = (ImageView) image.getChildAt(0);
         navImage = (TextView) image.getChildAt(1);
         image.setOnClickListener(x -> switchTab(false));
+        IconHint.attach(image, navImageIcon, "图片工作台 · 抠图与换色");
         row.addView(image);
 
         wrap.addView(row);
@@ -250,6 +254,35 @@ public class MainActivity extends Activity {
         else imageScroll.scrollTo(0, 0);
     }
 
+    /** 分组标题（仿锤子设置页 SettingsSection）：加粗 13.5sp、#80000000 / 夜间浅色、9dp 三角、可点击折叠 */
+    private View addSection(LinearLayout parent, String title, View card) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setPadding(Ui.dp(this, 30), Ui.dp(this, 7), Ui.dp(this, 30), Ui.dp(this, 7));
+        row.setClickable(true);
+        row.setBackground(Ui.pressBg(this, Color.TRANSPARENT, th.accentSoft, 0, 0));
+
+        TextView tv = Ui.text(this, title, 13.5f, th.sectionText);
+        tv.setTypeface(Typeface.DEFAULT_BOLD);
+        row.addView(tv);
+
+        CaretView caret = new CaretView(this, th.sectionText, true);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                Ui.dp(this, 9), Math.max(1, Math.round(Ui.dp(this, 9) / CaretView.ASPECT)));
+        clp.leftMargin = Ui.dp(this, 5);
+        row.addView(caret, clp);
+
+        row.setOnClickListener(v -> {
+            boolean show = card.getVisibility() != View.VISIBLE;
+            card.setVisibility(show ? View.VISIBLE : View.GONE);
+            caret.setPointingDown(show);
+        });
+        parent.addView(row);
+        parent.addView(card);
+        return row;
+    }
+
     /* ======================= 取色页 ======================= */
     private View buildPickerPage() {
         pickerScroll = new ScrollView(this);
@@ -262,9 +295,8 @@ public class MainActivity extends Activity {
         pickerScroll.addView(box, new ScrollView.LayoutParams(MP, WC));
 
         /* —— 当前颜色 —— */
-        box.addView(Ui.section(this, th, "当前颜色"));
         LinearLayout c1 = Ui.card(this, th);
-        c1.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
+        c1.setPadding(Ui.dp(this, 18), Ui.dp(this, 16), Ui.dp(this, 18), Ui.dp(this, 16));
 
         FrameLayout sw = new FrameLayout(this);
         c1.addView(sw, new LinearLayout.LayoutParams(MP, Ui.dp(this, 150)));
@@ -301,18 +333,19 @@ public class MainActivity extends Activity {
             toast("已复制 " + hex);
         });
         btns.addView(copy, clp);
+        IconHint.attach(copy, "复制当前 HEX 色值到剪贴板");
 
         Button full = Ui.button(this, th, "全屏预览", 0);
         LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(0, Ui.dp(this, 44), 1f);
         flp.leftMargin = Ui.dp(this, 4);
         full.setOnClickListener(x -> openColorFullscreen());
         btns.addView(full, flp);
-        box.addView(c1);
+        IconHint.attach(full, "全屏预览当前颜色");
+        addSection(box, "当前颜色", c1);
 
         /* —— 色盘 —— */
-        box.addView(Ui.section(this, th, "色盘"));
         LinearLayout c2 = Ui.card(this, th);
-        c2.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 12));
+        c2.setPadding(Ui.dp(this, 18), Ui.dp(this, 14), Ui.dp(this, 18), Ui.dp(this, 12));
 
         wheel = new ColorWheelView(this, null);
         wheel.setBackground(Ui.round(th.raised, 10, this));
@@ -338,16 +371,15 @@ public class MainActivity extends Activity {
         hueBar.setOnSeekBarChangeListener(new SimpleSeekBarListener() {
             @Override public void onChanged(int p) { h = p; applyColor(); }
         });
-        box.addView(c2);
+        addSection(box, "色盘", c2);
 
         /* —— 精确输入 —— */
-        box.addView(Ui.section(this, th, "精确输入"));
         LinearLayout c3 = Ui.card(this, th);
 
         LinearLayout hexRow = new LinearLayout(this);
         hexRow.setOrientation(LinearLayout.HORIZONTAL);
         hexRow.setGravity(Gravity.CENTER_VERTICAL);
-        hexRow.setPadding(Ui.dp(this, 16), 0, Ui.dp(this, 16), 0);
+        hexRow.setPadding(Ui.dp(this, 18), 0, Ui.dp(this, 18), 0);
         hexRow.addView(Ui.text(this, "HEX 色值", 16, th.textPrimary));
         hexEdit = Ui.edit(this, th, "RRGGBB", Gravity.END);
         hexEdit.setTypeface(Typeface.MONOSPACE);
@@ -357,7 +389,7 @@ public class MainActivity extends Activity {
         help.leftMargin = Ui.dp(this, 12);
         hexRow.addView(hexEdit, help);
         c3.addView(hexRow, new LinearLayout.LayoutParams(MP, Ui.dp(this, 54)));
-        c3.addView(Ui.divider(this, th, 16));
+        c3.addView(Ui.divider(this, th, 18));
         hexEdit.addTextChangedListener(simpleWatcher(() -> {
             if (syncing) return;
             String raw = hexEdit.getText().toString();
@@ -383,7 +415,7 @@ public class MainActivity extends Activity {
         rBar.setOnSeekBarChangeListener(new SimpleSeekBarListener() {
             @Override public void onChanged(int p) { r = p; rgbSlidersChanged(); }
         });
-        c3.addView(Ui.divider(this, th, 16));
+        c3.addView(Ui.divider(this, th, 18));
 
         SliderRow rg = rgbSliderRow("绿 G", new int[]{0xFF000000, 0xFF00FF00}, 255, 0);
         gBar = rg.bar;
@@ -392,7 +424,7 @@ public class MainActivity extends Activity {
         gBar.setOnSeekBarChangeListener(new SimpleSeekBarListener() {
             @Override public void onChanged(int p) { g = p; rgbSlidersChanged(); }
         });
-        c3.addView(Ui.divider(this, th, 16));
+        c3.addView(Ui.divider(this, th, 18));
 
         SliderRow rb = rgbSliderRow("蓝 B", new int[]{0xFF000000, 0xFF0000FF}, 255, 0);
         bBar = rb.bar;
@@ -401,12 +433,11 @@ public class MainActivity extends Activity {
         bBar.setOnSeekBarChangeListener(new SimpleSeekBarListener() {
             @Override public void onChanged(int p) { b = p; rgbSlidersChanged(); }
         });
-        box.addView(c3);
+        addSection(box, "精确输入", c3);
 
         /* —— 预设色板 —— */
-        box.addView(Ui.section(this, th, "预设色板"));
         LinearLayout c4 = Ui.card(this, th);
-        c4.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
+        c4.setPadding(Ui.dp(this, 15), Ui.dp(this, 15), Ui.dp(this, 15), Ui.dp(this, 12));
         String[] presets = {
                 "F44336", "E91E63", "9C27B0", "673AB7", "3F51B5", "2196F3", "03A9F4", "00BCD4",
                 "009688", "4CAF50", "8BC34A", "CDDC39", "FFEB3B", "FFC107", "FF9800", "FF5722",
@@ -433,11 +464,12 @@ public class MainActivity extends Activity {
                     toast("已选择 #" + hex);
                 });
                 Ui.pressScale(cell, 0.86f);
+                IconHint.attach(cell, "预设颜色 #" + hex);
                 rl.addView(cell);
             }
             c4.addView(rl);
         }
-        box.addView(c4);
+        addSection(box, "预设色板", c4);
 
         return pickerScroll;
     }
@@ -476,7 +508,7 @@ public class MainActivity extends Activity {
         SliderRow sr = new SliderRow();
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(Ui.dp(this, 16), Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 2));
+        root.setPadding(Ui.dp(this, 18), Ui.dp(this, 10), Ui.dp(this, 18), Ui.dp(this, 2));
 
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
@@ -501,7 +533,7 @@ public class MainActivity extends Activity {
         SliderRow sr = new SliderRow();
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(Ui.dp(this, 16), Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 2));
+        root.setPadding(Ui.dp(this, 18), Ui.dp(this, 10), Ui.dp(this, 18), Ui.dp(this, 2));
 
         LinearLayout head = new LinearLayout(this);
         head.setOrientation(LinearLayout.HORIZONTAL);
@@ -616,6 +648,7 @@ public class MainActivity extends Activity {
         cbl.topMargin = Ui.dp(this, 18);
         choose.setOnClickListener(x -> pickImage());
         up.addView(choose, cbl);
+        IconHint.attach(choose, "从相册选择一张图片");
         uploadCard.addView(up);
         box.addView(uploadCard);
 
@@ -626,9 +659,8 @@ public class MainActivity extends Activity {
         box.addView(editorCard, new LinearLayout.LayoutParams(MP, WC));
 
         /* 图片画布 */
-        editorCard.addView(Ui.section(this, th, "图片画布"));
         LinearLayout canvasCard = Ui.card(this, th);
-        canvasCard.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 12));
+        canvasCard.setPadding(Ui.dp(this, 18), Ui.dp(this, 14), Ui.dp(this, 18), Ui.dp(this, 12));
 
         editor = new ImageEditorView(this, null);
         canvasCard.addView(editor, new LinearLayout.LayoutParams(MP, Ui.dp(this, 300)));
@@ -638,7 +670,7 @@ public class MainActivity extends Activity {
         tlp.topMargin = Ui.dp(this, 8);
         tlp.bottomMargin = Ui.dp(this, 4);
         canvasCard.addView(canvasTip, tlp);
-        editorCard.addView(canvasCard);
+        addSection(editorCard, "图片画布", canvasCard);
 
         editor.setListener(new ImageEditorView.Listener() {
             @Override public void onSelectionChanged(int color, int count) {
@@ -665,7 +697,6 @@ public class MainActivity extends Activity {
         });
 
         /* 抠图工具 */
-        editorCard.addView(Ui.section(this, th, "抠图工具"));
         LinearLayout toolsCard = Ui.card(this, th);
         int[] tIcons = {R.drawable.ic_magic, R.drawable.ic_brush, R.drawable.ic_eraser, R.drawable.ic_eyedrop};
         String[] tNames = {"智能选区", "画笔", "橡皮擦", "吸管"};
@@ -675,16 +706,16 @@ public class MainActivity extends Activity {
             addToolRow(toolsCard, idx, tIcons[i], tNames[i], tSubs[i], () -> selectTool(idx));
             if (i < 3) toolsCard.addView(Ui.divider(this, th, 60));
         }
-        editorCard.addView(toolsCard);
+        addSection(editorCard, "抠图工具", toolsCard);
 
         /* 选区调整 */
-        editorCard.addView(Ui.section(this, th, "选区调整"));
         LinearLayout adjCard = Ui.card(this, th);
 
         LinearLayout miniRow = new LinearLayout(this);
         miniRow.setOrientation(LinearLayout.HORIZONTAL);
-        miniRow.setPadding(Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 12), Ui.dp(this, 6));
+        miniRow.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 6));
         String[] minis = {"反选", "清除选区", "全选", "柔化边缘"};
+        String[] miniHints = {"反选当前选区", "清除全部选区", "全选整张图片", "柔化选区边缘"};
         Runnable[] acts = {
                 () -> editor.invert(),
                 () -> editor.clearMask(),
@@ -700,10 +731,11 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(0, Ui.dp(this, 38), 1f);
             mlp.setMargins(Ui.dp(this, 4), 0, Ui.dp(this, 4), 0);
             mb.setOnClickListener(x -> act.run());
+            IconHint.attach(mb, miniHints[i]);
             miniRow.addView(mb, mlp);
         }
         adjCard.addView(miniRow);
-        adjCard.addView(Ui.divider(this, th, 16));
+        adjCard.addView(Ui.divider(this, th, 18));
 
         int[] soft = {th.dark ? 0xFF3B4C6E : 0xFFDCE5FB, th.accent};
 
@@ -718,7 +750,7 @@ public class MainActivity extends Activity {
                 editor.setTolerance(v2);
             }
         });
-        adjCard.addView(Ui.divider(this, th, 16));
+        adjCard.addView(Ui.divider(this, th, 18));
 
         SliderRow brush = sliderRow("笔刷大小", soft, 76, 14);
         brushBar = brush.bar; brushValue = brush.value;
@@ -731,12 +763,11 @@ public class MainActivity extends Activity {
                 editor.setBrushSize(v2);
             }
         });
-        editorCard.addView(adjCard);
+        addSection(editorCard, "选区调整", adjCard);
 
         /* 选区取色 */
-        editorCard.addView(Ui.section(this, th, "选区取色"));
         LinearLayout pickCard = Ui.card(this, th);
-        pickCard.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 14));
+        pickCard.setPadding(Ui.dp(this, 18), Ui.dp(this, 14), Ui.dp(this, 18), Ui.dp(this, 14));
 
         LinearLayout pr = new LinearLayout(this);
         pr.setOrientation(LinearLayout.HORIZONTAL);
@@ -767,18 +798,18 @@ public class MainActivity extends Activity {
             applyTargetFromHex(pickedHex.getText().toString().replace("#", ""));
             toast("已将选区颜色设为目标色");
         });
+        IconHint.attach(usePicked, "把选区平均色设为目标色");
         pr.addView(usePicked, new LinearLayout.LayoutParams(WC, Ui.dp(this, 40)));
         pickCard.addView(pr);
-        editorCard.addView(pickCard);
+        addSection(editorCard, "选区取色", pickCard);
 
         /* 换色处理 */
-        editorCard.addView(Ui.section(this, th, "换色处理"));
         LinearLayout rec = Ui.card(this, th);
 
         LinearLayout rh = new LinearLayout(this);
         rh.setOrientation(LinearLayout.HORIZONTAL);
         rh.setGravity(Gravity.CENTER_VERTICAL);
-        rh.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 4));
+        rh.setPadding(Ui.dp(this, 18), Ui.dp(this, 14), Ui.dp(this, 18), Ui.dp(this, 4));
         rh.addView(Ui.text(this, "目标颜色", 16, th.textPrimary), new LinearLayout.LayoutParams(0, WC, 1f));
         targetHexText = Ui.text(this, "#E91E63", 13, th.textTertiary);
         targetHexText.setTypeface(Typeface.MONOSPACE);
@@ -789,7 +820,7 @@ public class MainActivity extends Activity {
         targetWheel.setBackground(Ui.round(th.raised, 10, this));
         targetWheel.setClipToOutline(true);
         LinearLayout.LayoutParams twl = new LinearLayout.LayoutParams(MP, Ui.dp(this, 150));
-        twl.setMargins(Ui.dp(this, 16), Ui.dp(this, 6), Ui.dp(this, 16), Ui.dp(this, 2));
+        twl.setMargins(Ui.dp(this, 18), Ui.dp(this, 6), Ui.dp(this, 18), Ui.dp(this, 2));
         rec.addView(targetWheel, twl);
         targetWheel.setListener((hh, ss, vv) -> { thue = hh; tsat = ss; tval = vv; applyTargetColor(); });
 
@@ -800,11 +831,11 @@ public class MainActivity extends Activity {
             @Override public void onChanged(int p) { thue = p; applyTargetColor(); }
         });
 
-        rec.addView(Ui.divider(this, th, 16));
+        rec.addView(Ui.divider(this, th, 18));
         LinearLayout thRow = new LinearLayout(this);
         thRow.setOrientation(LinearLayout.HORIZONTAL);
         thRow.setGravity(Gravity.CENTER_VERTICAL);
-        thRow.setPadding(Ui.dp(this, 16), 0, Ui.dp(this, 16), 0);
+        thRow.setPadding(Ui.dp(this, 18), 0, Ui.dp(this, 18), 0);
         thRow.addView(Ui.text(this, "HEX 色值", 16, th.textPrimary));
         targetHexEdit = Ui.edit(this, th, "RRGGBB", Gravity.END);
         targetHexEdit.setTypeface(Typeface.MONOSPACE);
@@ -834,7 +865,7 @@ public class MainActivity extends Activity {
         }));
 
         LinearLayout segWrap = new LinearLayout(this);
-        segWrap.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 2));
+        segWrap.setPadding(Ui.dp(this, 18), Ui.dp(this, 12), Ui.dp(this, 18), Ui.dp(this, 2));
         LinearLayout track = new LinearLayout(this);
         track.setOrientation(LinearLayout.HORIZONTAL);
         track.setBackground(Ui.round(th.raised, 8, this));
@@ -849,6 +880,8 @@ public class MainActivity extends Activity {
         rec.addView(segWrap);
         modeTintBtn.setOnClickListener(x -> setMode(0));
         modeFillBtn.setOnClickListener(x -> setMode(1));
+        IconHint.attach(modeTintBtn, "保留明暗 · 只替换色相与饱和度，保留阴影高光");
+        IconHint.attach(modeFillBtn, "纯色填充 · 把选区直接填成目标色");
 
         SliderRow st = sliderRow("换色强度", soft, 100, 100);
         strengthBar = st.bar; strengthValue = st.value;
@@ -863,7 +896,7 @@ public class MainActivity extends Activity {
 
         Button apply = Ui.button(this, th, "应用换色", 0);
         LinearLayout.LayoutParams apl = new LinearLayout.LayoutParams(MP, Ui.dp(this, 48));
-        apl.setMargins(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), Ui.dp(this, 12));
+        apl.setMargins(Ui.dp(this, 18), Ui.dp(this, 8), Ui.dp(this, 18), Ui.dp(this, 12));
         apply.setOnClickListener(x -> {
             if (!editor.hasImage()) { toast("请先选择图片"); return; }
             ColorUtils.RGB c = ColorUtils.hsvToRgb(thue, tsat, tval);
@@ -871,29 +904,31 @@ public class MainActivity extends Activity {
             toast("换色完成，可全屏预览或保存");
         });
         rec.addView(apply, apl);
+        IconHint.attach(apply, "将目标色应用到当前选区");
 
         TextView hint = Ui.text(this,
                 "保留明暗：换成目标色，同时保留原有阴影与高光细节。\n纯色填充：将选区统一填为目标色。",
                 12, th.textTertiary);
         hint.setLineSpacing(Ui.dp(this, 3), 1f);
         LinearLayout.LayoutParams hlp2 = new LinearLayout.LayoutParams(MP, WC);
-        hlp2.setMargins(Ui.dp(this, 16), 0, Ui.dp(this, 16), Ui.dp(this, 14));
+        hlp2.setMargins(Ui.dp(this, 18), 0, Ui.dp(this, 18), Ui.dp(this, 14));
         rec.addView(hint, hlp2);
-        editorCard.addView(rec);
+        addSection(editorCard, "换色处理", rec);
 
         /* 输出 */
-        editorCard.addView(Ui.section(this, th, "输出"));
         LinearLayout out = Ui.card(this, th);
-        out.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
+        out.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12));
 
         LinearLayout outRow1 = new LinearLayout(this);
         outRow1.setOrientation(LinearLayout.HORIZONTAL);
         Button undo = outButton("撤销", 1);
         undo.setOnClickListener(x -> editor.undo());
         outRow1.addView(undo, outBtnLp());
+        IconHint.attach(undo, "撤销上一次换色");
         Button reset = outButton("重置", 1);
         reset.setOnClickListener(x -> editor.reset());
         outRow1.addView(reset, outBtnLp());
+        IconHint.attach(reset, "重置图片为初始状态");
         out.addView(outRow1);
 
         LinearLayout outRow2 = new LinearLayout(this);
@@ -901,9 +936,11 @@ public class MainActivity extends Activity {
         Button preview = outButton("全屏预览", 1);
         preview.setOnClickListener(x -> previewImage());
         outRow2.addView(preview, outBtnLp());
+        IconHint.attach(preview, "全屏预览当前结果");
         Button save = outButton("保存 PNG", 0);
         save.setOnClickListener(x -> savePng());
         outRow2.addView(save, outBtnLp());
+        IconHint.attach(save, "保存 PNG 到相册 Pictures/ColorStudio");
         out.addView(outRow2);
 
         Button change = Ui.button(this, th, "换一张图片", 2);
@@ -911,7 +948,8 @@ public class MainActivity extends Activity {
         LinearLayout.LayoutParams chl = new LinearLayout.LayoutParams(MP, Ui.dp(this, 40));
         chl.topMargin = Ui.dp(this, 4);
         out.addView(change, chl);
-        editorCard.addView(out);
+        IconHint.attach(change, "重新选择图片");
+        addSection(editorCard, "输出", out);
 
         return imageScroll;
     }
@@ -993,6 +1031,7 @@ public class MainActivity extends Activity {
         clp.rightMargin = Ui.dp(this, 16);
         row.addView(check, clp);
 
+        IconHint.attach(row, title + " · " + sub);
         parent.addView(row, new LinearLayout.LayoutParams(MP, WC));
         toolIcons[index] = icon;
         toolChecks[index] = check;
