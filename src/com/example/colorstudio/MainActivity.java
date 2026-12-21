@@ -263,7 +263,7 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(Ui.dp(this, 30), 0, Ui.dp(this, 30), 0);
+        row.setPadding(Ui.dp(this, 30), Ui.dp(this, 3), Ui.dp(this, 30), 0);
 
         TextView tv = Ui.text(this, title, 13.5f, th.sectionText);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
