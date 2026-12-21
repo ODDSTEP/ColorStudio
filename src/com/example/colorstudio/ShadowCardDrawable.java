@@ -22,7 +22,7 @@ public class ShadowCardDrawable extends Drawable implements Drawable.Callback {
         float d = c.getResources().getDisplayMetrics().density;
         // 原图 122x158 中阴影外扩：左右 24/25px、上下 42/43px（xxhdpi）
         insets = new int[]{
-                Math.round(8f * d), Math.round(12f * d),
+                Math.round(8f * d), Math.round(6f * d),
                 Math.round(8.33f * d), Math.round(14.33f * d)
         };
 

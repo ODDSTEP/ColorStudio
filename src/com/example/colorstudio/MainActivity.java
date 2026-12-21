@@ -254,14 +254,16 @@ public class MainActivity extends Activity {
         else imageScroll.scrollTo(0, 0);
     }
 
-    /** 分组标题（仿锤子设置页 SettingsSection）：加粗 13.5sp、#80000000 / 夜间浅色、9dp 三角、可点击折叠 */
+    /**
+     * 分组标题（对齐锤子音乐设置页 SettingsSection 实测）：
+     * 13.5sp 加粗、#787878 / 夜间 #A0A2A5、文字左 30dp、下方 7dp；
+     * 9dp 实心下三角，与文字间隔 5dp。仅作静态标题，不提供折叠交互。
+     */
     private View addSection(LinearLayout parent, String title, View card) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(Ui.dp(this, 30), Ui.dp(this, 7), Ui.dp(this, 30), Ui.dp(this, 7));
-        row.setClickable(true);
-        row.setBackground(Ui.pressBg(this, Color.TRANSPARENT, th.accentSoft, 0, 0));
+        row.setPadding(Ui.dp(this, 30), Ui.dp(this, 7), Ui.dp(this, 30), 0);
 
         TextView tv = Ui.text(this, title, 13.5f, th.sectionText);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
@@ -273,11 +275,6 @@ public class MainActivity extends Activity {
         clp.leftMargin = Ui.dp(this, 5);
         row.addView(caret, clp);
 
-        row.setOnClickListener(v -> {
-            boolean show = card.getVisibility() != View.VISIBLE;
-            card.setVisibility(show ? View.VISIBLE : View.GONE);
-            caret.setPointingDown(show);
-        });
         parent.addView(row);
         parent.addView(card);
         return row;
