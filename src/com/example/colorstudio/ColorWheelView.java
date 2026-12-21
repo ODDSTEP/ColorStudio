@@ -25,8 +25,8 @@ public class ColorWheelView extends View {
     @Override protected void onDraw(Canvas canvas) {
         super.onDraw(canvas);
         int w = getWidth(), h = getHeight();
-        int pad = 8;
-        float left=pad, top=pad, right=w-pad, bottom=h-pad;
+        // 色盘铺满整个 View：不留内边距，避免出现与卡片不同色的边框
+        float left=0, top=0, right=w, bottom=h;
         if (right<=left || bottom<=top) return;
         ColorUtils.RGB bc = ColorUtils.hsvToRgb(hue,1,1);
         int base = ColorUtils.rgbToInt(bc.r,bc.g,bc.b);
@@ -78,11 +78,10 @@ public class ColorWheelView extends View {
             return true;
         }
         int w=getWidth(), h=getHeight();
-        float x=Math.max(8, Math.min(w-8, e.getX()));
-        float y=Math.max(8, Math.min(h-8, e.getY()));
-        float usableW=w-16, usableH=h-16;
-        sat = Math.max(0, Math.min(1, (x-8)/usableW));
-        val = Math.max(0, Math.min(1, 1-(y-8)/usableH));
+        float x=Math.max(0, Math.min(w, e.getX()));
+        float y=Math.max(0, Math.min(h, e.getY()));
+        sat = Math.max(0, Math.min(1, x/(float)w));
+        val = Math.max(0, Math.min(1, 1-y/(float)h));
         if (listener != null) listener.onColorChanged(hue, sat, val);
         invalidate();
         return true;

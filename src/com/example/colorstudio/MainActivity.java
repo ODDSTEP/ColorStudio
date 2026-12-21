@@ -345,7 +345,7 @@ public class MainActivity extends Activity {
         c2.setPadding(Ui.dp(this, 18), Ui.dp(this, 14), Ui.dp(this, 18), Ui.dp(this, 12));
 
         wheel = new ColorWheelView(this, null);
-        wheel.setBackground(Ui.round(th.raised, 10, this));
+        wheel.setBackground(Ui.round(th.card, 10, this));
         wheel.setClipToOutline(true);
         c2.addView(wheel, new LinearLayout.LayoutParams(MP, Ui.dp(this, 230)));
         wheel.setListener((hh, ss, vv) -> { h = hh; s = ss; v = vv; applyColor(); });
@@ -814,7 +814,7 @@ public class MainActivity extends Activity {
         rec.addView(rh);
 
         targetWheel = new ColorWheelView(this, null);
-        targetWheel.setBackground(Ui.round(th.raised, 10, this));
+        targetWheel.setBackground(Ui.round(th.card, 10, this));
         targetWheel.setClipToOutline(true);
         LinearLayout.LayoutParams twl = new LinearLayout.LayoutParams(MP, Ui.dp(this, 150));
         twl.setMargins(Ui.dp(this, 18), Ui.dp(this, 6), Ui.dp(this, 18), Ui.dp(this, 2));
