@@ -263,7 +263,7 @@ public class MainActivity extends Activity {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(Ui.dp(this, 30), Ui.dp(this, 7), Ui.dp(this, 30), 0);
+        row.setPadding(Ui.dp(this, 30), 0, Ui.dp(this, 30), 0);
 
         TextView tv = Ui.text(this, title, 13.5f, th.sectionText);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
@@ -614,7 +614,7 @@ public class MainActivity extends Activity {
         /* —— 上传卡片 —— */
         uploadCard = Ui.card(this, th);
         // 无标题卡片：顶部到顶栏的间距 = 左右到屏幕边缘的间距（三边等宽）
-        Ui.margins(uploadCard, Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 12));
+        Ui.margins(uploadCard, Ui.dp(this, 4), Ui.dp(this, 6), Ui.dp(this, 4), Ui.dp(this, 12));
         LinearLayout up = new LinearLayout(this);
         up.setOrientation(LinearLayout.VERTICAL);
         up.setGravity(Gravity.CENTER_HORIZONTAL);
