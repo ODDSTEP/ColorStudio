@@ -52,6 +52,23 @@ public final class Ui {
         return sd;
     }
 
+    /** 按下态背景：四角可分别指定圆角（用于卡片顶部/底部行） */
+    public static StateListDrawable pressBgCorners(Context c, int normal, int pressed,
+                                                  float tl, float tr, float br, float bl) {
+        StateListDrawable sd = new StateListDrawable();
+        sd.addState(new int[]{android.R.attr.state_pressed}, roundCorners(pressed, tl, tr, br, bl, c));
+        sd.addState(new int[]{}, roundCorners(normal, tl, tr, br, bl, c));
+        return sd;
+    }
+
+    public static GradientDrawable roundCorners(int color, float tl, float tr, float br, float bl, Context c) {
+        GradientDrawable g = new GradientDrawable();
+        g.setColor(color);
+        g.setCornerRadii(new float[]{dp(c, tl), dp(c, tl), dp(c, tr), dp(c, tr),
+                dp(c, br), dp(c, br), dp(c, bl), dp(c, bl)});
+        return g;
+    }
+
     public static ColorStateList states(int normal, int pressed) {
         return new ColorStateList(
                 new int[][]{new int[]{android.R.attr.state_pressed}, new int[]{}},
@@ -73,24 +90,55 @@ public final class Ui {
         return t;
     }
 
-    /** 卡片：圆角 10dp、1.5dp 投影、裁剪圆角 */
+    /** 卡片：圆角 10dp + 1px 描边 + 原厂九宫格阴影（阴影在 View 边界内留白，白卡本体左右 12dp） */
     public static LinearLayout card(Activity a, Theme th) {
-        LinearLayout card = new LinearLayout(a);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(round(th.card, 10, a));
-        card.setElevation(dp(a, 1.5f));
-        card.setClipToOutline(true);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        lp.setMargins(dp(a, 12), 0, dp(a, 12), dp(a, 12));
-        card.setLayoutParams(lp);
-        return card;
+        return new CardView(a, th);
     }
 
-    /** 分组标题（13.5sp 灰字） */
+    /**
+     * 卡片容器：自身绘制阴影 + 卡面，内容放在内缩后的子容器中。
+     * 对 CardView 调用 addView / setPadding 都作用于白色卡面内部。
+     */
+    public static final class CardView extends LinearLayout {
+        private final LinearLayout content;
+        private final int[] insets;
+
+        CardView(Activity a, Theme th) {
+            super(a);
+            setOrientation(LinearLayout.VERTICAL);
+            ShadowCardDrawable bg = new ShadowCardDrawable(a, th);
+            setBackground(bg);
+            insets = bg.getInsets();
+
+            content = new LinearLayout(a);
+            content.setOrientation(LinearLayout.VERTICAL);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            clp.setMargins(insets[0], insets[1], insets[2], insets[3]);
+            super.addView(content, -1, clp);
+
+            // 白卡本体距屏幕边 12dp：阴影左侧外扩 8dp，故视图外边距 4dp
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.setMargins(dp(a, 4), 0, dp(a, 4), 0);
+            setLayoutParams(lp);
+        }
+
+        @Override
+        public void addView(View child, int index, ViewGroup.LayoutParams params) {
+            content.addView(child, index, params);
+        }
+
+        @Override
+        public void setPadding(int l, int t, int r, int b) {
+            content.setPadding(l, t, r, b);
+        }
+    }
+
+    /** 分组标题（13.5sp 灰字，与卡片左内边距对齐） */
     public static TextView section(Activity a, Theme th, String s) {
         TextView t = text(a, s, 13.5f, th.textTertiary);
-        t.setPadding(dp(a, 22), dp(a, 8), dp(a, 22), dp(a, 6));
+        t.setPadding(dp(a, 22), dp(a, 10), dp(a, 22), dp(a, 2));
         t.setLayoutParams(new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         return t;

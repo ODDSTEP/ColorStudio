@@ -125,7 +125,8 @@ public class MainActivity extends Activity {
     private void buildUi() {
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(th.page);
+        // 页面空白区：竖纹底纹（原厂纹理周期，浅灰/炭灰两套）
+        root.setBackground(new StripeDrawable(this, th));
         root.setLayoutParams(new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
@@ -138,6 +139,17 @@ public class MainActivity extends Activity {
         imagePage.setVisibility(View.GONE);
         content.addView(pickerPage);
         content.addView(imagePage);
+
+        // 顶栏下方投影（向下渐隐）与底栏上方投影（向上渐隐），覆盖在滚动内容之上
+        View topShadow = new View(this);
+        topShadow.setBackgroundResource(R.drawable.title_bar_shadow);
+        FrameLayout.LayoutParams tsp = new FrameLayout.LayoutParams(MP, Ui.dp(this, 14), Gravity.TOP);
+        content.addView(topShadow, tsp);
+
+        View bottomShadow = new View(this);
+        bottomShadow.setBackgroundResource(R.drawable.nav_bar_shadow);
+        FrameLayout.LayoutParams bsp = new FrameLayout.LayoutParams(MP, Ui.dp(this, 14), Gravity.BOTTOM);
+        content.addView(bottomShadow, bsp);
         root.addView(content);
 
         root.addView(buildNav());
@@ -171,7 +183,6 @@ public class MainActivity extends Activity {
         bar.addView(helpBtn, rlp);
 
         wrap.addView(bar);
-        wrap.addView(Ui.hDivider(this, th));
         return wrap;
     }
 
@@ -185,7 +196,6 @@ public class MainActivity extends Activity {
         LinearLayout wrap = new LinearLayout(this);
         wrap.setOrientation(LinearLayout.VERTICAL);
         wrap.setBackgroundColor(th.bar);
-        wrap.addView(Ui.hDivider(this, th));
 
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
@@ -245,7 +255,7 @@ public class MainActivity extends Activity {
         pickerScroll = new ScrollView(this);
         pickerScroll.setFillViewport(true);
         pickerScroll.setClipToPadding(false);
-        pickerScroll.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 16));
+        pickerScroll.setPadding(0, 0, 0, Ui.dp(this, 18));
 
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -254,7 +264,7 @@ public class MainActivity extends Activity {
         /* —— 当前颜色 —— */
         box.addView(Ui.section(this, th, "当前颜色"));
         LinearLayout c1 = Ui.card(this, th);
-        c1.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
+        c1.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
 
         FrameLayout sw = new FrameLayout(this);
         c1.addView(sw, new LinearLayout.LayoutParams(MP, Ui.dp(this, 150)));
@@ -302,7 +312,7 @@ public class MainActivity extends Activity {
         /* —— 色盘 —— */
         box.addView(Ui.section(this, th, "色盘"));
         LinearLayout c2 = Ui.card(this, th);
-        c2.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 12));
+        c2.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 12));
 
         wheel = new ColorWheelView(this, null);
         wheel.setBackground(Ui.round(th.raised, 10, this));
@@ -396,7 +406,7 @@ public class MainActivity extends Activity {
         /* —— 预设色板 —— */
         box.addView(Ui.section(this, th, "预设色板"));
         LinearLayout c4 = Ui.card(this, th);
-        c4.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
+        c4.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
         String[] presets = {
                 "F44336", "E91E63", "9C27B0", "673AB7", "3F51B5", "2196F3", "03A9F4", "00BCD4",
                 "009688", "4CAF50", "8BC34A", "CDDC39", "FFEB3B", "FFC107", "FF9800", "FF5722",
@@ -572,7 +582,7 @@ public class MainActivity extends Activity {
         imageScroll = new ScrollView(this);
         imageScroll.setFillViewport(true);
         imageScroll.setClipToPadding(false);
-        imageScroll.setPadding(0, Ui.dp(this, 6), 0, Ui.dp(this, 16));
+        imageScroll.setPadding(0, 0, 0, Ui.dp(this, 18));
 
         LinearLayout box = new LinearLayout(this);
         box.setOrientation(LinearLayout.VERTICAL);
@@ -618,7 +628,7 @@ public class MainActivity extends Activity {
         /* 图片画布 */
         editorCard.addView(Ui.section(this, th, "图片画布"));
         LinearLayout canvasCard = Ui.card(this, th);
-        canvasCard.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 6));
+        canvasCard.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 12));
 
         editor = new ImageEditorView(this, null);
         canvasCard.addView(editor, new LinearLayout.LayoutParams(MP, Ui.dp(this, 300)));
@@ -673,7 +683,7 @@ public class MainActivity extends Activity {
 
         LinearLayout miniRow = new LinearLayout(this);
         miniRow.setOrientation(LinearLayout.HORIZONTAL);
-        miniRow.setPadding(Ui.dp(this, 8), Ui.dp(this, 10), Ui.dp(this, 8), Ui.dp(this, 6));
+        miniRow.setPadding(Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 12), Ui.dp(this, 6));
         String[] minis = {"反选", "清除选区", "全选", "柔化边缘"};
         Runnable[] acts = {
                 () -> editor.invert(),
@@ -726,7 +736,7 @@ public class MainActivity extends Activity {
         /* 选区取色 */
         editorCard.addView(Ui.section(this, th, "选区取色"));
         LinearLayout pickCard = Ui.card(this, th);
-        pickCard.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
+        pickCard.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 14));
 
         LinearLayout pr = new LinearLayout(this);
         pr.setOrientation(LinearLayout.HORIZONTAL);
@@ -874,7 +884,7 @@ public class MainActivity extends Activity {
         /* 输出 */
         editorCard.addView(Ui.section(this, th, "输出"));
         LinearLayout out = Ui.card(this, th);
-        out.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 12));
+        out.setPadding(Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12), Ui.dp(this, 12));
 
         LinearLayout outRow1 = new LinearLayout(this);
         outRow1.setOrientation(LinearLayout.HORIZONTAL);
@@ -951,7 +961,8 @@ public class MainActivity extends Activity {
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
         row.setMinimumHeight(Ui.dp(this, 62));
-        row.setBackground(Ui.pressBg(this, th.card, th.accent, 0, 0));
+        float top = index == 0 ? 10 : 0, bottom = index == 3 ? 10 : 0;
+        row.setBackground(Ui.pressBgCorners(this, th.card, th.accent, top, top, bottom, bottom));
         row.setClickable(true);
         row.setOnClickListener(v -> onClick.run());
 

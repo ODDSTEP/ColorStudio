@@ -23,7 +23,7 @@ public final class Theme {
         if (dark) {
             page = 0xFF25282D;
             titleBar = 0xFF292C31;
-            bar = 0xFF282B30;
+            bar = 0xFF292C31;
             card = 0xFF34373C;
             raised = 0xFF41464D;
             raisedPressed = 0xFF484D54;
@@ -43,7 +43,7 @@ public final class Theme {
         } else {
             page = 0xFFF4F4F6;
             titleBar = 0xFFFFFFFF;
-            bar = 0xFFF7F7F7;
+            bar = 0xFFFFFFFF;
             card = 0xFFFFFFFF;
             raised = 0xFFF7F8F9;
             raisedPressed = 0xFFEFEFF1;

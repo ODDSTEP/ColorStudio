@@ -2,12 +2,12 @@
 
 一款轻量的原生 Android 取色与换色工具。既可以手动输入颜色并全屏预览，也可以从相册导入图片，用智能选区把某个元素抠出来，对元素取色、换色后保存成图片。
 
-界面采用锤子风格（Smartisan OS）的设计语言：浅色 / 夜间双主题、分组卡片、按下变蓝的列表行、渐变滑块，操作路径清晰直接。
+界面采用锤子风格（Smartisan OS）的设计语言：浅色 / 夜间双主题、空白区竖向纹理底纹、带自然投影的圆角卡片、按下变蓝的列表行、顶栏与底栏同色并向下/上投射阴影，操作路径清晰直接。
 
 <p align="center">
-  <img src="screenshots/picker_day.png" width="240" alt="取色页 · 日间">
-  <img src="screenshots/workbench_day.png" width="240" alt="图片工作台 · 日间">
-  <img src="screenshots/fullscreen_preview.png" width="240" alt="全屏纯色预览">
+  <img src="screenshots/01-picker-day.png" width="240" alt="取色页 · 日间">
+  <img src="screenshots/04-workbench-day.png" width="240" alt="图片工作台 · 日间">
+  <img src="screenshots/09-fullscreen.png" width="240" alt="全屏纯色预览">
 </p>
 
 ---
@@ -37,16 +37,21 @@
 
 - 日间 / 夜间双主题，左上角一键切换，选择会被记住
 - 纯原生实现，无第三方依赖，安装包不到 100 KB
+- 空白区采用原厂竖纹底纹；卡片使用向下略重的柔和投影，顶栏与底栏同色并通过投影与内容区分层
 
 ## 截图
 
-| 取色（日间） | 取色（夜间） | 智能选区与换色 |
+| 取色（日间） | 取色（夜间） | 色盘与精确输入 |
 | :---: | :---: | :---: |
-| ![取色日间](screenshots/picker_day.png) | ![取色夜间](screenshots/picker_night.png) | ![智能选区与换色](screenshots/selection_recolor.png) |
+| ![取色日间](screenshots/01-picker-day.png) | ![取色夜间](screenshots/02-picker-night.png) | ![色盘与精确输入](screenshots/03-picker-wheel.png) |
 
-| 图片工作台（夜间） | 换色设置与输出 |
-| :---: | :---: |
-| ![图片工作台夜间](screenshots/workbench_night.png) | ![换色设置与输出](screenshots/recolor_panel.png) |
+| 图片工作台（日间） | 图片工作台（夜间） | 智能选区 |
+| :---: | :---: | :---: |
+| ![图片工作台日间](screenshots/04-workbench-day.png) | ![图片工作台夜间](screenshots/05-workbench-night.png) | ![智能选区](screenshots/07-selection.png) |
+
+| 抠图工具列表 | 换色设置与输出 | 全屏纯色预览 |
+| :---: | :---: | :---: |
+| ![抠图工具列表](screenshots/06-tools-list.png) | ![换色设置与输出](screenshots/08-recolor-output.png) | ![全屏纯色预览](screenshots/09-fullscreen.png) |
 
 ## 下载与安装
 
@@ -106,10 +111,13 @@ ColorStudio/
 │   ├── ImageEditorView.java     # 图片画布：智能选区、画笔、橡皮、吸管、换色
 │   ├── ColorUtils.java          # 颜色空间转换与像素运算
 │   ├── Theme.java               # 日间 / 夜间主题令牌
+│   ├── StripeDrawable.java      # 空白区竖纹底纹
+│   ├── ShadowCardDrawable.java  # 卡片背景：原厂九宫格阴影 + 圆角描边卡面
 │   ├── Ui.java                  # 通用控件工厂（卡片、列表行、滑块、按钮）
 │   └── SimpleSeekBarListener.java
 ├── res/
 │   ├── drawable/                # 矢量图标与启动图标
+│   ├── drawable-xxhdpi/         # 卡片 / 顶栏 / 底栏阴影九宫格
 │   └── values/                  # 字符串与主题样式
 └── screenshots/                 # 界面截图
 ```
