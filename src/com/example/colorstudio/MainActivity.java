@@ -269,12 +269,6 @@ public class MainActivity extends Activity {
         tv.setTypeface(Typeface.DEFAULT_BOLD);
         row.addView(tv);
 
-        CaretView caret = new CaretView(this, th.sectionText, true);
-        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                Ui.dp(this, 9), Math.max(1, Math.round(Ui.dp(this, 9) / CaretView.ASPECT)));
-        clp.leftMargin = Ui.dp(this, 5);
-        row.addView(caret, clp);
-
         parent.addView(row);
         parent.addView(card);
         return row;
@@ -450,8 +444,8 @@ public class MainActivity extends Activity {
                 cell.setLayoutParams(lp);
                 int presetColor = Color.parseColor("#" + hex);
                 cell.setBackground(Theme.luminance(presetColor) > 0.85
-                        ? Ui.roundStroke(presetColor, th.divider, 7, this)
-                        : Ui.round(presetColor, 7, this));
+                        ? Ui.roundStroke(presetColor, th.divider, 8, this)
+                        : Ui.round(presetColor, 8, this));
                 cell.setOnClickListener(x -> {
                     ColorUtils.RGB c = ColorUtils.hexToRgb(hex);
                     if (c == null) return;
@@ -619,6 +613,8 @@ public class MainActivity extends Activity {
 
         /* —— 上传卡片 —— */
         uploadCard = Ui.card(this, th);
+        // 无标题卡片：顶部到顶栏的间距 = 左右到屏幕边缘的间距（三边等宽）
+        Ui.margins(uploadCard, Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 4), Ui.dp(this, 12));
         LinearLayout up = new LinearLayout(this);
         up.setOrientation(LinearLayout.VERTICAL);
         up.setGravity(Gravity.CENTER_HORIZONTAL);
