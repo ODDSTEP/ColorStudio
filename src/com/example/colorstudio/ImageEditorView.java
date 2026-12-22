@@ -44,6 +44,8 @@ public class ImageEditorView extends View {
     public void setBrushSize(int b){ brushSize=b; }
     public Bitmap getBitmap(){ return bitmap; }
     public boolean hasImage(){ return bitmap!=null; }
+    /** 重新通知一次当前选区信息（主题重建界面后调用） */
+    public void refreshSelection(){ notifySelection(); }
 
     public void loadBitmap(Bitmap src){
         final int MAX=1600;

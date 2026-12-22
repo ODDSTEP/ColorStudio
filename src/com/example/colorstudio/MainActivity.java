@@ -73,6 +73,7 @@ public class MainActivity extends Activity {
     private TextView pickedHex, pickedCount;
     private Button modeTintBtn, modeFillBtn;
     private int recolorMode = 0;
+    private int currentTool = ImageEditorView.TOOL_MAGIC;
     private float strength = 1f;
     private float thue = 339.6f, tsat = 0.8712f, tval = 0.9137f;
 
@@ -191,8 +192,44 @@ public class MainActivity extends Activity {
     }
 
     private void toggleTheme() {
+        // 记录当前界面状态，重建 UI 后原样恢复，不再回到初始页面
+        boolean onPicker = pickerPage != null && pickerPage.getVisibility() == View.VISIBLE;
+        int pickerY = pickerScroll != null ? pickerScroll.getScrollY() : 0;
+        int imageY = imageScroll != null ? imageScroll.getScrollY() : 0;
+        int savedTol = tolBar != null ? tolBar.getProgress() : 28;
+        int savedBrush = brushBar != null ? brushBar.getProgress() : 14;
+        int savedStrength = strengthBar != null ? strengthBar.getProgress() : 100;
+        boolean hasImage = editor != null && editor.hasImage();
+
         Theme.toggle(this);
-        recreate();
+        th = Theme.of(this);
+        applyWindow();
+        buildUi();
+
+        switchTab(onPicker);
+        applyColor();
+        applyTargetColor();
+        setMode(recolorMode);
+        selectTool(currentTool);
+
+        strength = savedStrength / 100f;
+        strengthBar.setProgress(savedStrength);
+        strengthValue.setText(savedStrength + "%");
+        tolBar.setProgress(savedTol);
+        tolValue.setText(String.valueOf(savedTol + 4));
+        editor.setTolerance(savedTol + 4);
+        brushBar.setProgress(savedBrush);
+        brushValue.setText(String.valueOf(savedBrush + 4));
+        editor.setBrushSize(savedBrush + 4);
+
+        if (hasImage) {
+            uploadCard.setVisibility(View.GONE);
+            editorCard.setVisibility(View.VISIBLE);
+            editor.refreshSelection();
+        }
+
+        pickerScroll.post(() -> pickerScroll.scrollTo(0, pickerY));
+        imageScroll.post(() -> imageScroll.scrollTo(0, imageY));
     }
 
     /* ======================= 底栏 ======================= */
@@ -665,7 +702,12 @@ public class MainActivity extends Activity {
         LinearLayout canvasCard = Ui.card(this, th);
         canvasCard.setPadding(Ui.dp(this, 18), Ui.dp(this, 14), Ui.dp(this, 18), Ui.dp(this, 12));
 
-        editor = new ImageEditorView(this, null);
+        if (editor == null) {
+            editor = new ImageEditorView(this, null);
+        } else if (editor.getParent() instanceof ViewGroup) {
+            // 主题切换重建界面时复用同一份画布，保留图片/选区/撤销栈
+            ((ViewGroup) editor.getParent()).removeView(editor);
+        }
         canvasCard.addView(editor, new LinearLayout.LayoutParams(MP, Ui.dp(this, 300)));
         canvasTip = Ui.text(this, "点击图片中想要抠出的元素区域开始选择", 12, th.textTertiary);
         canvasTip.setGravity(Gravity.CENTER);
@@ -1042,6 +1084,7 @@ public class MainActivity extends Activity {
     }
 
     private void selectTool(int t) {
+        currentTool = t;
         editor.setTool(t);
         for (int i = 0; i < 4; i++) {
             boolean sel = i == t;
