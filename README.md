@@ -152,6 +152,7 @@ ColorStudio/
 
 - 仓库：[ODDSTEP/ColorStudio-dev-stats](https://github.com/ODDSTEP/ColorStudio-dev-stats)
 - 数据文件：`dev_stats.json`（可直接拉取）
+- 在线数据页：https://oddstep.github.io/ColorStudio-dev-stats/
 - 记录文件：`CHANGELOG.md`（逐版本开发记录）
 
 每次同步本仓库到 GitHub 时，也同步更新该统计仓库。
