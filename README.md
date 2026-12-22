@@ -155,7 +155,11 @@ ColorStudio/
 - 在线数据页：https://oddstep.github.io/ColorStudio-dev-stats/
 - 记录文件：`CHANGELOG.md`（逐版本开发记录）
 
-每次同步本仓库到 GitHub 时，也同步更新该统计仓库。
+每次同步本仓库到 GitHub 时，也同步更新该统计仓库：
+
+1. 在统计仓库目录重新生成数据：
+   `python3 scripts/gen_stats.py --repo ../ColorStudio --session <会话.jsonl> --out .`
+2. 提交并推送两个仓库（主仓库的代码 / 文档 / 截图 / Release / Tag，以及统计仓库的 `dev_stats.json`、`CHANGELOG.md`、`README.md` 统计表、`index.html`、`history.json`）
 
 ## 设计参考
 
