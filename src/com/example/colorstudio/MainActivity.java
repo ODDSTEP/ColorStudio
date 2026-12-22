@@ -103,6 +103,8 @@ public class MainActivity extends Activity {
         applyTargetColor();
         selectTool(ImageEditorView.TOOL_MAGIC);
         requestStoragePermissionIfNeeded();
+        // 上次崩溃过：开屏提示崩溃日志
+        getWindow().getDecorView().post(this::showCrashDialogIfNeeded);
     }
 
     private void applyWindow() {
@@ -260,10 +262,18 @@ public class MainActivity extends Activity {
      * 9dp 实心下三角，与文字间隔 5dp。仅作静态标题，不提供折叠交互。
      */
     private View addSection(LinearLayout parent, String title, View card) {
+        return addSection(parent, title, card, 3);
+    }
+
+    /**
+     * @param topDp 标题行上边距：中间标题用 3dp 使其与上下卡片等距；页面首个标题单独放宽，
+     *              避免被顶栏投影压住、与顶栏的间距明显小于标题到卡片的间距。
+     */
+    private View addSection(LinearLayout parent, String title, View card, int topDp) {
         LinearLayout row = new LinearLayout(this);
         row.setOrientation(LinearLayout.HORIZONTAL);
         row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPadding(Ui.dp(this, 30), Ui.dp(this, 3), Ui.dp(this, 30), 0);
+        row.setPadding(Ui.dp(this, 30), Ui.dp(this, topDp), Ui.dp(this, 30), 0);
 
         TextView tv = Ui.text(this, title, 13.5f, th.sectionText);
         tv.setTypeface(Typeface.DEFAULT_BOLD);
@@ -332,7 +342,7 @@ public class MainActivity extends Activity {
         full.setOnClickListener(x -> openColorFullscreen());
         btns.addView(full, flp);
         IconHint.attach(full, "全屏预览当前颜色");
-        addSection(box, "当前颜色", c1);
+        addSection(box, "当前颜色", c1, 8);
 
         /* —— 色盘 —— */
         LinearLayout c2 = Ui.card(this, th);
@@ -1166,6 +1176,119 @@ public class MainActivity extends Activity {
             } catch (Exception ex) {
                 toast("保存失败：" + ex.getMessage());
             }
+        }
+    }
+
+    /* ======================= 崩溃日志开屏提示 ======================= */
+    private void showCrashDialogIfNeeded() {
+        if (isFinishing() || !App.hasCrash(this)) return;
+        final String log = App.readCrash(this);
+        if (log == null || log.trim().isEmpty()) {
+            App.clearCrash(this);
+            return;
+        }
+        final Dialog d = new Dialog(this);
+        LinearLayout box = new LinearLayout(this);
+        box.setOrientation(LinearLayout.VERTICAL);
+        box.setBackground(Ui.round(th.card, 14, this));
+        box.setPadding(Ui.dp(this, 20), Ui.dp(this, 18), Ui.dp(this, 20), Ui.dp(this, 16));
+
+        TextView title = Ui.text(this, "上次运行发生崩溃", 17, th.textEmphasis);
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.NORMAL));
+        box.addView(title);
+
+        TextView hint = Ui.text(this, "可复制日志、导出为文件，或直接进入软件。", 12.5f, th.textSecondary);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(MP, WC);
+        hlp.topMargin = Ui.dp(this, 6);
+        box.addView(hint, hlp);
+
+        TextView logView = Ui.text(this, log, 12f, th.textSecondary);
+        logView.setTypeface(Typeface.MONOSPACE);
+        logView.setTextIsSelectable(true);
+        logView.setLineSpacing(Ui.dp(this, 2), 1f);
+        ScrollView sv = new ScrollView(this);
+        sv.setBackground(Ui.round(th.raised, 10, this));
+        sv.setPadding(Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 12), Ui.dp(this, 10));
+        sv.setVerticalScrollBarEnabled(true);
+        sv.addView(logView, new ScrollView.LayoutParams(MP, WC));
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(MP, Ui.dp(this, 230));
+        slp.topMargin = Ui.dp(this, 12);
+        box.addView(sv, slp);
+
+        LinearLayout btnRow = new LinearLayout(this);
+        btnRow.setOrientation(LinearLayout.HORIZONTAL);
+        LinearLayout.LayoutParams brlp = new LinearLayout.LayoutParams(MP, WC);
+        brlp.topMargin = Ui.dp(this, 14);
+        box.addView(btnRow, brlp);
+
+        Button copy = Ui.button(this, th, "复制日志", 1);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0, Ui.dp(this, 44), 1f);
+        clp.rightMargin = Ui.dp(this, 4);
+        copy.setOnClickListener(v -> {
+            copyToClipboard(log);
+            toast("崩溃日志已复制");
+        });
+        btnRow.addView(copy, clp);
+
+        Button export = Ui.button(this, th, "导出日志文件", 1);
+        LinearLayout.LayoutParams elp = new LinearLayout.LayoutParams(0, Ui.dp(this, 44), 1f);
+        elp.leftMargin = Ui.dp(this, 4);
+        export.setOnClickListener(v -> exportCrashLog(log));
+        btnRow.addView(export, elp);
+
+        Button enter = Ui.button(this, th, "直接进入软件", 0);
+        LinearLayout.LayoutParams enlp = new LinearLayout.LayoutParams(MP, Ui.dp(this, 44));
+        enlp.topMargin = Ui.dp(this, 10);
+        enter.setOnClickListener(v -> {
+            App.clearCrash(this);
+            d.dismiss();
+        });
+        box.addView(enter, enlp);
+
+        d.setContentView(box);
+        d.setCancelable(false);
+        d.show();
+        Window w = d.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
+            int width = Math.min(getResources().getDisplayMetrics().widthPixels - Ui.dp(this, 40), Ui.dp(this, 400));
+            w.setLayout(width, WindowManager.LayoutParams.WRAP_CONTENT);
+        }
+    }
+
+    private void exportCrashLog(String log) {
+        String stamp = new java.text.SimpleDateFormat("yyyyMMdd-HHmmss", java.util.Locale.getDefault())
+                .format(new java.util.Date());
+        String name = "色彩工坊-崩溃日志-" + stamp + ".txt";
+        try {
+            if (Build.VERSION.SDK_INT >= 29) {
+                ContentValues v = new ContentValues();
+                v.put(MediaStore.Downloads.DISPLAY_NAME, name);
+                v.put(MediaStore.Downloads.MIME_TYPE, "text/plain");
+                v.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS + "/ColorStudio");
+                v.put(MediaStore.Downloads.IS_PENDING, 1);
+                Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+                if (uri == null) throw new java.io.IOException("无法创建下载文件");
+                OutputStream os = getContentResolver().openOutputStream(uri);
+                if (os == null) throw new java.io.IOException("无法写入日志文件");
+                os.write(log.getBytes("UTF-8"));
+                os.close();
+                v.clear();
+                v.put(MediaStore.Downloads.IS_PENDING, 0);
+                getContentResolver().update(uri, v, null, null);
+                toast("日志已导出到 Download/ColorStudio/" + name);
+            } else {
+                File dir = new File(Environment.getExternalStoragePublicDirectory(
+                        Environment.DIRECTORY_DOWNLOADS), "ColorStudio");
+                if (!dir.exists()) dir.mkdirs();
+                File f = new File(dir, name);
+                OutputStream os = new FileOutputStream(f);
+                os.write(log.getBytes("UTF-8"));
+                os.close();
+                toast("日志已导出：" + f.getAbsolutePath());
+            }
+        } catch (Exception ex) {
+            toast("导出失败：" + ex.getMessage());
         }
     }
 

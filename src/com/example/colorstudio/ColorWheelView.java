@@ -55,29 +55,21 @@ public class ColorWheelView extends View {
     }
 
     private boolean tracking = false;
-    private float downSat, downVal;
 
     @Override public boolean onTouchEvent(MotionEvent e) {
         int action = e.getActionMasked();
         if (action == MotionEvent.ACTION_DOWN) {
+            // 按住色盘：从按下到抬手这段手势全部由色盘消费，禁止父级 ScrollView 抢走变成滚动
+            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(true);
             tracking = true;
-            downSat = sat;
-            downVal = val;
-        } else if (action == MotionEvent.ACTION_CANCEL) {
-            // 父容器（ScrollView）接管了手势开始滚动：恢复按下前的颜色
-            if (tracking) {
-                tracking = false;
-                sat = downSat;
-                val = downVal;
-                if (listener != null) listener.onColorChanged(hue, sat, val);
-                invalidate();
-            }
-            return true;
-        } else if (action == MotionEvent.ACTION_UP) {
+        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
             tracking = false;
+            if (getParent() != null) getParent().requestDisallowInterceptTouchEvent(false);
             return true;
         }
+        if (!tracking) return true;
         int w=getWidth(), h=getHeight();
+        if (w <= 0 || h <= 0) return true;
         float x=Math.max(0, Math.min(w, e.getX()));
         float y=Math.max(0, Math.min(h, e.getY()));
         sat = Math.max(0, Math.min(1, x/(float)w));
