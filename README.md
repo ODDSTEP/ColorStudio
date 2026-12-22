@@ -5,6 +5,10 @@
 界面采用锤子风格（Smartisan OS）的设计语言：日间 / 夜间双主题、空白区竖向纹理底纹、带自然投影的圆角卡片、按下变蓝的列表行、顶栏与底栏同色并向下/上投射阴影，操作路径清晰直接。
 
 <p align="center">
+  <img src="screenshots/00-icon.png" width="96" alt="色彩工坊图标">
+</p>
+
+<p align="center">
   <img src="screenshots/01-picker-day.png" width="240" alt="取色页 · 日间">
   <img src="screenshots/04-workbench-day.png" width="240" alt="图片工作台 · 日间">
   <img src="screenshots/09-fullscreen.png" width="240" alt="全屏纯色预览">
@@ -36,6 +40,7 @@
 
 ### 界面与体验
 
+- **拟物应用图标**：Smartisan 原厂气质的调色盘 + 画笔图标（木质调色盘、五团厚颜料与斜搭的画笔），提供各密度 PNG 与 Android 8+ 自适应图标
 - **日间 / 夜间双主题**：左上角一键实时切换，选择会被记住；切换时**不重载页面**——当前标签页、滚动位置、当前颜色、目标颜色、抠图工具、容差 / 笔刷 / 换色强度，以及已载入的图片、选区和撤销记录全部保留
 - **锤子风格层次**：空白区采用原厂竖纹底纹；卡片使用带自然投影的圆角卡面；顶栏与底栏同色并通过投影与内容区分层；分组标题为静态灰字标题（无展开三角、不折叠）
 - **长按提示**：图标与按钮支持长按显示名称或功能说明（深色圆角气泡，2.2 秒后自动消失）
@@ -58,7 +63,7 @@
 
 ## 下载与安装
 
-1. 前往 [Releases](https://github.com/ODDSTEP/ColorStudio/releases/latest) 下载最新的 `ColorStudio-v*.apk`（当前版本 v2.0）
+1. 前往 [Releases](https://github.com/ODDSTEP/ColorStudio/releases/latest) 下载最新的 `ColorStudio-v*.apk`（当前版本 v2.0.1）
 2. 传输到 Android 手机，点击安装（首次安装需在系统设置中允许“安装未知来源应用”）
 
 **系统要求**：Android 5.0 (API 21) 及以上。
@@ -130,10 +135,12 @@ ColorStudio/
 │   ├── IconHint.java            # 长按提示气泡
 │   └── SimpleSeekBarListener.java
 ├── res/
-│   ├── drawable/                # 矢量图标与启动图标
+│   ├── drawable/                # 矢量功能图标
 │   ├── drawable-xxhdpi/         # 卡片 / 顶栏 / 底栏阴影九宫格
+│   ├── mipmap-*/                # 应用图标（各密度 PNG + 自适应图标前景）
+│   ├── mipmap-anydpi-v26/       # Android 8+ 自适应图标
 │   └── values/                  # 字符串与主题样式
-└── screenshots/                 # 界面截图
+└── screenshots/                 # 界面截图与应用图标预览
 ```
 
 ## 技术说明
