@@ -37,6 +37,7 @@
   - **纯色填充**：整个选区直接填充为目标色
   - 支持强度调节
 - **输出**：撤销 / 重置 / 全屏预览结果 / 保存 PNG 到相册（`Pictures/ColorStudio`）
+- **内存管理**：换图、撤销、重置时即时回收不再使用的位图与撤销快照，连续加载大图的内存峰值显著降低
 
 ### 界面与体验
 
@@ -63,7 +64,7 @@
 
 ## 下载与安装
 
-1. 前往 [Releases](https://github.com/ODDSTEP/ColorStudio/releases/latest) 下载最新的 `ColorStudio-v*.apk`（当前版本 v2.0.2）
+1. 前往 [Releases](https://github.com/ODDSTEP/ColorStudio/releases/latest) 下载最新的 `ColorStudio-v*.apk`（当前版本 v2.0.3）
 2. 传输到 Android 手机，点击安装（首次安装需在系统设置中允许“安装未知来源应用”）
 
 **系统要求**：Android 5.0 (API 21) 及以上。

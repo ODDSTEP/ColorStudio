@@ -1139,6 +1139,7 @@ public class MainActivity extends Activity {
                 if (in != null) in.close();
                 if (bm != null) {
                     editor.loadBitmap(bm);
+                    bm.recycle(); // loadBitmap 内已生成缩放副本，全尺寸原图及时归还内存
                     uploadCard.setVisibility(View.GONE);
                     editorCard.setVisibility(View.VISIBLE);
                     selectTool(ImageEditorView.TOOL_MAGIC);

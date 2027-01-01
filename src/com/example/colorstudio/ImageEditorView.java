@@ -47,19 +47,32 @@ public class ImageEditorView extends View {
     /** 重新通知一次当前选区信息（主题重建界面后调用） */
     public void refreshSelection(){ notifySelection(); }
 
+    /** 回收不再被引用的位图；recycle 幂等，重复调用安全 */
+    private static void recycleSafe(Bitmap b){
+        if (b!=null && !b.isRecycled()) b.recycle();
+    }
+
     public void loadBitmap(Bitmap src){
+        // 换图前先把旧的一整套位图交还系统，避免连续导入大图时内存峰值偏高
+        Bitmap oldBitmap=bitmap, oldOriginal=original, oldMaskBitmap=maskBitmap;
+        List<Bitmap> oldUndo=new ArrayList<>(undoStack);
         final int MAX=1600;
         float scale=Math.min(1f, MAX/(float)Math.max(src.getWidth(),src.getHeight()));
         W=Math.max(1,Math.round(src.getWidth()*scale));
         H=Math.max(1,Math.round(src.getHeight()*scale));
         Bitmap scaled=Bitmap.createScaledBitmap(src,W,H,true);
         bitmap=scaled.copy(Bitmap.Config.ARGB_8888,true);
+        if (scaled!=src && scaled!=bitmap) recycleSafe(scaled);
         original=bitmap.copy(Bitmap.Config.ARGB_8888,true);
         mask=new byte[W*H];
         maskBitmap=Bitmap.createBitmap(W,H,Bitmap.Config.ARGB_8888);
         maskPixels=new int[W*H];
         colorPixels=new int[W*H];
         undoStack.clear();
+        recycleSafe(oldBitmap);
+        recycleSafe(oldOriginal);
+        recycleSafe(oldMaskBitmap);
+        for (Bitmap b: oldUndo) recycleSafe(b);
         renderMask();
         requestLayout();
         invalidate();
@@ -68,20 +81,29 @@ public class ImageEditorView extends View {
 
     public void reset(){
         if (original==null) return;
+        Bitmap old=bitmap;
         bitmap=original.copy(Bitmap.Config.ARGB_8888,true);
         mask=new byte[W*H];
+        List<Bitmap> oldUndo=new ArrayList<>(undoStack);
         undoStack.clear();
+        for (Bitmap b: oldUndo) recycleSafe(b);
+        recycleSafe(old);
         renderMask();
         invalidate();
         notifySelection();
     }
 
     private void pushUndo(){
-        if (bitmap!=null){ undoStack.add(bitmap.copy(Bitmap.Config.ARGB_8888,true)); if(undoStack.size()>8) undoStack.remove(0); }
+        if (bitmap!=null){
+            undoStack.add(bitmap.copy(Bitmap.Config.ARGB_8888,true));
+            if (undoStack.size()>8) recycleSafe(undoStack.remove(0));
+        }
     }
     public void undo(){
         if (undoStack.isEmpty()) return;
+        Bitmap old=bitmap;
         bitmap=undoStack.remove(undoStack.size()-1);
+        recycleSafe(old);
         invalidate();
         notifySelection();
     }
